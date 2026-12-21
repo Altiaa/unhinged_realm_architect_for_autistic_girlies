@@ -1,0 +1,13 @@
+Unhinged Realm Architect For Autistic Girlies
+====================
+
+IDEA:
+Offline collaborative map maker for tabletop/worldbuilding sessions. (Note: never use any joke abbreviation officially in files, UI, repos, or docs.)
+
+BASIC PLAN:
+1. Complete 6-question intake (desktop vs web/LAN, save format, canvas stack).
+2. Build offline canvas with layers, stamps, and local-network/file collab sync.
+3. Export maps cleanly to PNG/JSON.
+
+NEXT STEP:
+When starting development, remove the IDEA_ prefix and rename to GIT_ or LOCAL_ (never rename after that), then update PROJECTS_STATUS.txt.

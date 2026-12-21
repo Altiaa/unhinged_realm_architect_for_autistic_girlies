@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+release/
+*.local
+
+# Daisy_Logs.zip workspace rules (always gitignored)
+PLAN/
+IMPORT/
+
+# Native build caches
+android/
+ios/
+.DS_Store
+Thumbs.db
+*.log

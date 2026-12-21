@@ -1,0 +1,19 @@
+{
+  "name": "Unhinged Realm Architect For Autistic Girlies",
+  "short_name": "Realm Architect",
+  "description": "100% offline Tolkien-style collaborative worldbuilding & multi-world cartography chronicle game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3E7CC",
+  "theme_color": "#3C2B20",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
