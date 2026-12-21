@@ -1,0 +1,10 @@
+{
+  "buildCommand": "VITE_ENABLE_ONLINE_RELEASE=true npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|icon\\.svg|manifest\\.webmanifest|sw\\.js|workbox-).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

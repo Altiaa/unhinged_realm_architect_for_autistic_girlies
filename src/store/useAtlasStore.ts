@@ -226,7 +226,7 @@ export interface AtlasStoreState {
   updateRuleSettings: (next: TurnRuleSettings) => void;
   updateActivePlayer: (partial: Partial<PlayerProfile>) => void;
   addOrSwitchPlayer: (player: Omit<PlayerProfile, 'id' | 'joinedTurn'>) => void;
-  sealAndExportCurrentTurn: () => Promise<{ filename: string; unlockCode: string } | null>;
+  sealAndExportCurrentTurn: (opts?: { skipLocalDownload?: boolean }) => Promise<{ filename: string; unlockCode: string; bytes: Uint8Array; turnNumber: number; chronicleId: string; chronicleTitle: string } | null>;
   unlockHotSeatNextTurn: () => void;
   inspectChronicleFile: (bytes: Uint8Array) => Promise<void>;
   applyPendingImport: (mode: 'accept' | 'copy' | 'replace') => Promise<void>;
@@ -1645,7 +1645,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
     persist(next);
   },
 
-  async sealAndExportCurrentTurn() {
+  async sealAndExportCurrentTurn(opts) {
     const c = get().chronicle;
     if (!c) return null;
     try {
@@ -1663,7 +1663,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
       await saveChronicle(sealed);
       const summaries = await listChronicleSummaries();
 
-      if (c.playMode === 'cadenas') {
+      if (c.playMode === 'cadenas' && !opts?.skipLocalDownload) {
         await getActivePlatformAdapter().exportChronicleFile(bytes, filename);
       }
 
@@ -1684,7 +1684,14 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
         },
       });
 
-      return { filename, unlockCode: manifest.unlockCode };
+      return {
+        filename,
+        unlockCode: manifest.unlockCode,
+        bytes,
+        turnNumber: manifest.latestTurn,
+        chronicleId: sealed.id,
+        chronicleTitle: sealed.title,
+      };
     } catch (err) {
       get().showToast(err instanceof Error ? err.message : 'Failed to seal turn.', 'error');
       return null;

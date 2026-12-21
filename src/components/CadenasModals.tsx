@@ -10,6 +10,11 @@ import {
   Upload,
 } from 'lucide-react';
 import type { BlendMode } from '../core/types';
+import {
+  getOnlineReleaseAdapter,
+  type FriendRecord,
+  type OnlineSessionInfo,
+} from '../platform/onlineAdapter';
 import { useAtlasStore } from '../store/useAtlasStore';
 import {
   FolioCheckbox,
@@ -17,7 +22,10 @@ import {
   FolioSelect,
 } from './FolioPrimitives';
 
-export const CadenasModals: React.FC = () => {
+export const CadenasModals: React.FC<{
+  onlineSession?: OnlineSessionInfo | null;
+  friends?: FriendRecord[];
+}> = ({ onlineSession = null, friends = [] }) => {
   const chronicle = useAtlasStore((s) => s.chronicle);
   const modals = useAtlasStore((s) => s.modals);
   const setModal = useAtlasStore((s) => s.setModal);
@@ -33,6 +41,8 @@ export const CadenasModals: React.FC = () => {
   const [stampName, setStampName] = useState('Custom Drawing');
   const [knockoutWhite, setKnockoutWhite] = useState(true);
   const [blendMode, setBlendMode] = useState<BlendMode>('multiply');
+  const [recipientEmail, setRecipientEmail] = useState('');
+  const showToast = useAtlasStore((s) => s.showToast);
 
   if (!chronicle) return null;
 
@@ -42,7 +52,28 @@ export const CadenasModals: React.FC = () => {
   const handleSeal = async () => {
     setSealing(true);
     try {
-      await sealAndExportCurrentTurn();
+      const sealed = await sealAndExportCurrentTurn();
+      const online = getOnlineReleaseAdapter();
+      if (sealed && recipientEmail && online && onlineSession?.authenticated) {
+        try {
+          await online.pushSealedTurnBundle({
+            recipientEmail,
+            chronicleId: sealed.chronicleId,
+            chronicleTitle: sealed.chronicleTitle,
+            turnNumber: sealed.turnNumber,
+            unlockCode: sealed.unlockCode,
+            filename: sealed.filename,
+            bytes: sealed.bytes,
+          });
+          showToast(`Turn ${sealed.turnNumber} also sent to ${recipientEmail}!`, 'success');
+          setRecipientEmail('');
+        } catch (err) {
+          showToast(
+            err instanceof Error ? err.message : 'Local export succeeded, but online send failed.',
+            'warning',
+          );
+        }
+      }
     } finally {
       setSealing(false);
     }
@@ -83,6 +114,27 @@ export const CadenasModals: React.FC = () => {
               </div>
             </div>
           )}
+
+          {chronicle.playMode === 'cadenas' &&
+            onlineSession?.authenticated &&
+            getOnlineReleaseAdapter() && (
+              <label className="block space-y-1">
+                <span className="font-bold text-ink-900">
+                  Also Send to Friend&rsquo;s Online Inbox (Optional)
+                </span>
+                <FolioSelect
+                  value={recipientEmail}
+                  options={[
+                    { value: '', label: 'Download .chronicle file only' },
+                    ...friends.map((f) => ({
+                      value: f.email,
+                      label: `${f.displayName} (${f.email})`,
+                    })),
+                  ]}
+                  onChange={setRecipientEmail}
+                />
+              </label>
+            )}
 
           <div className="folio-card rounded-[2px] p-2.5 text-[11px] italic text-ink-800">
             {chronicle.playMode === 'cadenas' ? (

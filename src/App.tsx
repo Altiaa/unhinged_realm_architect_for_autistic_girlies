@@ -1,13 +1,20 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { MapCanvas } from './canvas/MapCanvas';
 import { CadenasModals } from './components/CadenasModals';
 import { ChronicleBar } from './components/ChronicleBar';
 import { CosmosView } from './components/CosmosView';
+import { OnlineAccountModal } from './components/OnlineAccountModal';
 import { SetupAndProfileModal } from './components/SetupAndProfileModal';
 import { SidePanel } from './components/SidePanel';
 import { ToolRail } from './components/ToolRail';
 import { TopBar } from './components/TopBar';
 import { subscribeExternalChronicleOpen } from './platform/adapter';
+import {
+  getOnlineReleaseAdapter,
+  type FriendRecord,
+  type InboxTurnItem,
+  type OnlineSessionInfo,
+} from './platform/onlineAdapter';
 import { useAtlasStore } from './store/useAtlasStore';
 
 export default function App() {
@@ -17,14 +24,49 @@ export default function App() {
   const toast = useAtlasStore((s) => s.toast);
   const hydrate = useAtlasStore((s) => s.hydrate);
   const clearToast = useAtlasStore((s) => s.clearToast);
+  const showToast = useAtlasStore((s) => s.showToast);
   const inspectChronicleFile = useAtlasStore((s) => s.inspectChronicleFile);
+
+  const [onlineModalOpen, setOnlineModalOpen] = useState(false);
+  const [onlineSession, setOnlineSession] = useState<OnlineSessionInfo | null>(null);
+  const [friends, setFriends] = useState<FriendRecord[]>([]);
+  const [inbox, setInbox] = useState<InboxTurnItem[]>([]);
+
+  const refreshOnline = useCallback(async () => {
+    const adapter = getOnlineReleaseAdapter();
+    if (!adapter) return;
+    const sess = await adapter.fetchSession();
+    setOnlineSession(sess);
+    if (sess.authenticated) {
+      const [fr, inb] = await Promise.all([adapter.listFriends(), adapter.listInbox()]);
+      setFriends(fr);
+      setInbox(inb);
+    } else {
+      setFriends([]);
+      setInbox([]);
+    }
+  }, []);
 
   useEffect(() => {
     void hydrate();
     subscribeExternalChronicleOpen((payload) => {
       void inspectChronicleFile(payload.bytes);
     });
-  }, [hydrate, inspectChronicleFile]);
+
+    const adapter = getOnlineReleaseAdapter();
+    if (adapter) {
+      const params = new URLSearchParams(window.location.search);
+      const authParam = params.get('auth');
+      if (authParam === 'setup') {
+        setOnlineModalOpen(true);
+      } else if (authParam === 'cancelled') {
+        showToast('Google sign-in was cancelled.', 'info');
+      } else if (authParam === 'error') {
+        showToast('Google sign-in could not be completed. Please try again.', 'error');
+      }
+      void refreshOnline();
+    }
+  }, [hydrate, inspectChronicleFile, refreshOnline, showToast]);
 
   useEffect(() => {
     if (!toast) return;
@@ -59,7 +101,13 @@ export default function App() {
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
     >
-      {chronicle && <TopBar />}
+      {chronicle && (
+        <TopBar
+          onlineSession={onlineSession}
+          inboxCount={inbox.length}
+          onOpenOnlineModal={() => setOnlineModalOpen(true)}
+        />
+      )}
 
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {chronicle && viewMode === 'map' && <ToolRail />}
@@ -81,8 +129,18 @@ export default function App() {
 
       {chronicle && <ChronicleBar />}
 
-      <CadenasModals />
+      <CadenasModals onlineSession={onlineSession} friends={friends} />
       <SetupAndProfileModal />
+
+      {onlineModalOpen && onlineSession && getOnlineReleaseAdapter() && (
+        <OnlineAccountModal
+          session={onlineSession}
+          friends={friends}
+          inbox={inbox}
+          onRefresh={refreshOnline}
+          onClose={() => setOnlineModalOpen(false)}
+        />
+      )}
 
       {/* Seamless Global Paper Grain & Warm Vignette Overlay (zero pointer blocking) */}
       <div className="folio-global-patina" aria-hidden="true" />

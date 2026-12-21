@@ -1,6 +1,6 @@
 {
   "name": "unhinged-realm-architect-for-autistic-girlies",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Offline collaborative Tolkien-style worldbuilding & multi-world cartography chronicle game — part of Daisy_Logs.zip (daisy-logs.zip). Built by Daisy.",
@@ -15,6 +15,7 @@
     "ship-for-release": "node scripts/ship-for-release.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.0",
     "fflate": "^0.8.2",
     "idb": "^8.0.2",
     "lucide-react": "^0.475.0",

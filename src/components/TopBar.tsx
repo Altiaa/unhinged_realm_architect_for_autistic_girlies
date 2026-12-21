@@ -15,10 +15,15 @@ import { resolveActiveCalendar } from '../core/calendar';
 import { ensureParchmentContrast } from '../core/colors';
 import { resolveWorldAtTurn } from '../core/turnEngine';
 import { getActivePlatformAdapter } from '../platform/adapter';
+import { getOnlineReleaseAdapter, type OnlineSessionInfo } from '../platform/onlineAdapter';
 import { useAtlasStore } from '../store/useAtlasStore';
 import { FolioSelect, type FolioSelectOption } from './FolioPrimitives';
 
-export const TopBar: React.FC = () => {
+export const TopBar: React.FC<{
+  onlineSession?: OnlineSessionInfo | null;
+  inboxCount?: number;
+  onOpenOnlineModal?: () => void;
+}> = ({ onlineSession = null, inboxCount = 0, onOpenOnlineModal }) => {
   const chronicle = useAtlasStore((s) => s.chronicle);
   const activeMapId = useAtlasStore((s) => s.activeMapId);
   const viewMode = useAtlasStore((s) => s.viewMode);
@@ -243,6 +248,41 @@ export const TopBar: React.FC = () => {
           }}
           className="hidden lg:block w-48"
         />
+
+        {/* Build-gated Google Login / Daisy Account Ribbon (online release only) */}
+        {getOnlineReleaseAdapter() && onOpenOnlineModal && (
+          <button
+            type="button"
+            onClick={onOpenOnlineModal}
+            className="folio-ribbon-btn px-2.5 py-1 rounded-[2px] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+            title="Google Account, Friends & Turn Inbox"
+          >
+            {onlineSession?.authenticated && onlineSession.user ? (
+              <>
+                {onlineSession.user.avatarUrl && (
+                  <img
+                    src={onlineSession.user.avatarUrl}
+                    alt=""
+                    className="w-4 h-4 rounded-full border border-ink-800"
+                  />
+                )}
+                <span className="hidden sm:inline max-w-[78px] truncate">
+                  {onlineSession.user.name}
+                </span>
+                {inboxCount > 0 && (
+                  <span className="px-1.5 py-0 rounded-full bg-pigment-carmine text-parchment-50 text-[10px]">
+                    {inboxCount}
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                <span className="font-serif font-bold text-daisy-green">G</span>
+                <span className="hidden sm:inline">Google Login</span>
+              </>
+            )}
+          </button>
+        )}
 
         {/* Pressed Wax-Seal Player Pill */}
         <button
