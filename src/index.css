@@ -11,8 +11,8 @@
     margin: 0;
     padding: 0;
     font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-    background-color: #2E2118;
-    color: #2E2118;
+    background-color: #F4EAD2;
+    color: #2B1E14;
     overscroll-behavior: none;
   }
 
@@ -24,48 +24,190 @@
   }
 }
 
+/* Unified sunlit Middle-earth parchment surface shared across the entire folio */
 .parchment-surface {
-  background-color: #F3E7CC;
+  background-color: #F4EAD2;
   background-image:
-    radial-gradient(ellipse at 20% 20%, rgba(255, 249, 232, 0.55) 0%, transparent 60%),
-    radial-gradient(ellipse at 85% 80%, rgba(196, 162, 107, 0.24) 0%, transparent 65%);
+    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 236, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 88%, rgba(203, 177, 125, 0.28) 0%, transparent 62%);
 }
 
-.walnut-bar {
-  background: linear-gradient(180deg, #4A3728 0%, #37281D 100%);
-  border-color: #8B6914;
+/* Seamless global paper grain & warm candle-edge vignette overlay (zero pointer blocking) */
+.folio-global-patina {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(122, 92, 58, 0.28) 100%),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.48  0 0 0 0 0.36  0 0 0 0 0.23  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.brass-btn {
-  background: linear-gradient(180deg, #E8C96A 0%, #C49526 55%, #9B7114 100%);
-  border: 1px solid #5F4309;
-  color: #261A0E;
-  box-shadow: inset 0 1px 0 rgba(255, 245, 205, 0.7), 0 2px 5px rgba(24, 15, 8, 0.45);
+/* Engraved double-line cartographic frame (outer ink + inner hairline) */
+.folio-frame {
+  border: 1.5px solid #5A4330;
+  box-shadow: inset 0 0 0 3px #F4EAD2, inset 0 0 0 4px rgba(90, 67, 48, 0.55);
 }
 
-.brass-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #F0D582 0%, #CFA130 55%, #A67B1B 100%);
+.folio-card {
+  background-color: rgba(250, 243, 227, 0.52);
+  border: 1px solid rgba(90, 67, 48, 0.6);
+  box-shadow: inset 0 0 0 2px rgba(244, 234, 210, 0.7), inset 0 0 0 3px rgba(90, 67, 48, 0.22);
 }
 
-.brass-btn:disabled {
-  opacity: 0.55;
+.folio-rule-b {
+  border-bottom: 1.5px solid rgba(90, 67, 48, 0.75);
+  box-shadow: 0 3px 0 -2px #F4EAD2, 0 4px 0 -2px rgba(90, 67, 48, 0.4);
+}
+
+.folio-rule-t {
+  border-top: 1.5px solid rgba(90, 67, 48, 0.75);
+  box-shadow: 0 -3px 0 -2px #F4EAD2, 0 -4px 0 -2px rgba(90, 67, 48, 0.4);
+}
+
+.folio-rule-r {
+  border-right: 1.5px solid rgba(90, 67, 48, 0.7);
+  box-shadow: 3px 0 0 -2px #F4EAD2, 4px 0 0 -2px rgba(90, 67, 48, 0.35);
+}
+
+.folio-rule-l {
+  border-left: 1.5px solid rgba(90, 67, 48, 0.7);
+  box-shadow: -3px 0 0 -2px #F4EAD2, -4px 0 0 -2px rgba(90, 67, 48, 0.35);
+}
+
+/* Folded parchment ribbon button */
+.folio-ribbon-btn {
+  background: linear-gradient(180deg, #FBF4E4 0%, #EFE2C2 100%);
+  border: 1px solid #5A4330;
+  color: #2B1E14;
+  box-shadow: inset 0 0 0 1px rgba(255, 250, 235, 0.75), 0 1px 2px rgba(43, 30, 20, 0.16);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.folio-ribbon-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FFF9EC 0%, #E7D5AE 100%);
+  border-color: #2B1E14;
+}
+
+.folio-ribbon-btn:disabled {
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
+/* Pressed antique brass padlock wax seal */
+.brass-btn {
+  background: linear-gradient(180deg, #E8CA74 0%, #C79A34 55%, #9B7114 100%);
+  border: 1.5px solid #5A4009;
+  color: #26190B;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 205, 0.78), inset 0 -1px 2px rgba(72, 48, 6, 0.35), 0 2px 5px rgba(43, 30, 20, 0.28);
+}
+
+.brass-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #F2D88A 0%, #D2A63E 55%, #A67B1B 100%);
+}
+
+.brass-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Seamless ink input blending directly onto ruled parchment */
+.folio-input {
+  background-color: rgba(250, 243, 227, 0.42);
+  border: 1px solid rgba(90, 67, 48, 0.48);
+  color: #2B1E14;
+}
+
+.folio-input:focus {
+  outline: none;
+  background-color: rgba(255, 250, 238, 0.72);
+  border-color: #7E5E13;
+  box-shadow: 0 0 0 1px rgba(166, 124, 30, 0.45);
+}
+
+.folio-ledger-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 23px,
+    rgba(90, 67, 48, 0.14) 24px
+  );
+}
+
+/* Subtle ink-colored scrollbars matching the folio */
 .parchment-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 .parchment-scroll::-webkit-scrollbar-track {
-  background: rgba(74, 55, 40, 0.08);
+  background: rgba(90, 67, 48, 0.06);
 }
 
 .parchment-scroll::-webkit-scrollbar-thumb {
-  background: rgba(74, 55, 40, 0.35);
-  border-radius: 4px;
+  background: rgba(90, 67, 48, 0.32);
+  border-radius: 3px;
 }
 
 .parchment-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(74, 55, 40, 0.55);
+  background: rgba(90, 67, 48, 0.52);
+}
+
+/* Engraved antique folio range slider track + brass bead thumb */
+.folio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.folio-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(90, 67, 48, 0.55);
+  background: linear-gradient(180deg, rgba(90, 67, 48, 0.12), rgba(250, 243, 227, 0.65));
+}
+
+.folio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #F0D582 0%, #B8860B 65%, #6B4D0B 100%);
+  border: 1px solid #3D2C1E;
+  box-shadow: 0 1px 2px rgba(43, 30, 20, 0.35);
+}
+
+.folio-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(90, 67, 48, 0.55);
+  background: rgba(90, 67, 48, 0.16);
+}
+
+.folio-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #F0D582 0%, #B8860B 65%, #6B4D0B 100%);
+  border: 1px solid #3D2C1E;
+}
+
+/* Hand-drawn red-ochre circle around active tool */
+.folio-active-ring {
+  position: relative;
+}
+
+.folio-active-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid #7C2529;
+  border-radius: 47% 53% 51% 49% / 52% 48% 54% 46%;
+  opacity: 0.88;
+  pointer-events: none;
 }

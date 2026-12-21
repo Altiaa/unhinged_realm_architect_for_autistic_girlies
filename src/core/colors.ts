@@ -1,17 +1,17 @@
-export const PARCHMENT_BG = '#F3E7CC';
+export const PARCHMENT_BG = '#F4EAD2';
 export const DAISY_DARK_GREEN = '#1A472A';
 export const DAISY_BADGE_GREEN = '#235C38';
 export const DAISY_PIN = '6969';
 
 export const PRESET_PLAYER_COLORS: ReadonlyArray<{ label: string; hex: string }> = [
-  { label: 'Royal Plum', hex: '#5A3278' },
-  { label: 'Crimson Wax', hex: '#8F2424' },
-  { label: 'Deep Sapphire', hex: '#1F4B7A' },
-  { label: 'Amber Ochre', hex: '#B86A14' },
-  { label: 'Rosewood', hex: '#8A3359' },
-  { label: 'Burnished Teal', hex: '#1D6B73' },
-  { label: 'Sepia Ink', hex: '#4A3728' },
-  { label: 'Sunlit Gold', hex: '#D4A838' },
+  { label: 'Venetian Carmine', hex: '#7C2529' },
+  { label: 'Prussian Indigo', hex: '#264059' },
+  { label: 'Burnt Ochre', hex: '#9C5E1F' },
+  { label: 'Madder Plum', hex: '#592B47' },
+  { label: 'Verdigris Teal', hex: '#255E5C' },
+  { label: 'Sepia Iron-Gall', hex: '#4A3728' },
+  { label: 'Rosewood Madder', hex: '#7D3049' },
+  { label: 'Antique Ochre Gold', hex: '#B37E1E' },
 ];
 
 export interface RGB {

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Upload, X, Plus } from 'lucide-react';
+import { Upload, Plus } from 'lucide-react';
 import { HERO_PORTRAITS, portraitToDataUrl, resolveHeroPortraitUrl } from '../assets/heroPortraits';
 import { makeId } from '../core/atlasHierarchy';
 import type {
@@ -17,6 +17,8 @@ import type {
   Religion,
 } from '../core/types';
 import { useAtlasStore } from '../store/useAtlasStore';
+
+import { FolioModalShell } from './FolioPrimitives';
 
 export type EditingEntity =
   | { kind: 'kingdom'; existing?: Kingdom }
@@ -53,18 +55,12 @@ export const EntityModals: React.FC<{ editing: EditingEntity; onClose: () => voi
   if (!chronicle) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3">
-      <div className="parchment-surface border-2 border-walnut-800 rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="walnut-bar px-4 py-2.5 flex items-center justify-between text-parchment-100">
-          <h3 className="font-bold text-sm capitalize">
-            {editing.existing ? 'Edit' : 'New'} {editing.kind}
-          </h3>
-          <button type="button" onClick={onClose} className="hover:text-brass-300">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="p-4 overflow-y-auto parchment-scroll text-xs space-y-3">
-          {editing.kind === 'kingdom' && (
+    <FolioModalShell
+      title={`${editing.existing ? 'Edit' : 'New'} ${editing.kind}`}
+      onClose={onClose}
+      maxWidthClass="max-w-lg"
+    >
+      {editing.kind === 'kingdom' && (
             <KingdomForm
               existing={editing.existing}
               turnNumber={chronicle.currentTurnNumber}
@@ -140,9 +136,7 @@ export const EntityModals: React.FC<{ editing: EditingEntity; onClose: () => voi
               onCancel={onClose}
             />
           )}
-        </div>
-      </div>
-    </div>
+    </FolioModalShell>
   );
 };
 

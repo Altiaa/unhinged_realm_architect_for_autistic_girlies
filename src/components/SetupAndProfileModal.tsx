@@ -7,7 +7,6 @@ import {
   Settings,
   Trash2,
   User,
-  X,
 } from 'lucide-react';
 import {
   DAISY_DARK_GREEN,
@@ -21,6 +20,11 @@ import { DEFAULT_RULE_SETTINGS, formatRuleModeLabel } from '../core/turnRules';
 import type { PlayMode, TurnRuleMode, TurnRuleSettings } from '../core/types';
 import { getActivePlatformAdapter } from '../platform/adapter';
 import { useAtlasStore } from '../store/useAtlasStore';
+import {
+  FolioModalShell,
+  FolioRadio,
+  FolioSelect,
+} from './FolioPrimitives';
 
 export const SetupAndProfileModal: React.FC = () => {
   const chronicle = useAtlasStore((s) => s.chronicle);
@@ -53,83 +57,77 @@ export const SetupAndProfileModal: React.FC = () => {
       )}
 
       {modals.campaignsOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
-          <div className="parchment-surface border-2 border-walnut-800 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="walnut-bar px-4 py-3 flex items-center justify-between text-parchment-100">
-              <span className="font-bold flex items-center gap-2">
-                <FolderOpen className="w-4 h-4 text-brass-300" />
-                Saved Chronicles
-              </span>
-              <button type="button" onClick={() => setModal({ campaignsOpen: false })}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 space-y-3 text-xs">
-              {summaries.length === 0 ? (
-                <p className="text-walnut-700 italic">No chronicles yet.</p>
-              ) : (
-                <div className="space-y-2 max-h-60 overflow-y-auto parchment-scroll">
-                  {summaries.map((s) => (
-                    <div
-                      key={s.id}
-                      className={`p-2.5 rounded border flex items-center justify-between gap-2 ${
-                        chronicle?.id === s.id
-                          ? 'bg-parchment-50 border-brass-600'
-                          : 'bg-parchment-100/80 border-walnut-600/35'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => void switchChronicle(s.id)}
-                        className="text-left flex-1 min-w-0"
-                      >
-                        <div className="font-bold text-walnut-900 truncate">{s.title}</div>
-                        <div className="text-[10px] text-walnut-600">
-                          Turn {s.currentTurnNumber} · Year {s.currentBaseYear} · {s.playMode}
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm(`Delete "${s.title}" from this device?`)) {
-                            void removeChronicle(s.id);
-                          }
-                        }}
-                        className="p-1 text-walnut-600 hover:text-[#8F2424]"
-                        title="Delete chronicle"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+        <FolioModalShell
+          title={
+            <>
+              <FolderOpen className="w-4 h-4 text-brass-600" />
+              <span>Saved Chronicles</span>
+            </>
+          }
+          onClose={() => setModal({ campaignsOpen: false })}
+          maxWidthClass="max-w-md"
+        >
+          {summaries.length === 0 ? (
+            <p className="text-ink-700 italic">No chronicles inscribed yet.</p>
+          ) : (
+            <div className="space-y-2 max-h-60 overflow-y-auto parchment-scroll">
+              {summaries.map((s) => (
+                <div
+                  key={s.id}
+                  className={`folio-card p-2.5 rounded-[2px] flex items-center justify-between gap-2 ${
+                    chronicle?.id === s.id ? 'ring-1 ring-brass-600 bg-parchment-50/85' : ''
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => void switchChronicle(s.id)}
+                    className="text-left flex-1 min-w-0"
+                  >
+                    <div className="font-bold text-ink-900 truncate">{s.title}</div>
+                    <div className="text-[10px] italic text-ink-600">
+                      Turn {s.currentTurnNumber} · Year {s.currentBaseYear} · {s.playMode}
                     </div>
-                  ))}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(`Delete "${s.title}" from this device?`)) {
+                        void removeChronicle(s.id);
+                      }
+                    }}
+                    className="p-1 text-ink-600 hover:text-pigment-carmine"
+                    title="Delete chronicle"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-walnut-600/25">
-                <button
-                  type="button"
-                  onClick={() => setModal({ campaignsOpen: false, setupOpen: true })}
-                  className="brass-btn py-2 rounded font-bold flex items-center justify-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4" /> New Chronicle
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const picked = await getActivePlatformAdapter().pickChronicleFile();
-                    if (picked) {
-                      setModal({ campaignsOpen: false });
-                      await inspectChronicleFile(picked.bytes);
-                    }
-                  }}
-                  className="py-2 rounded border border-walnut-800 bg-parchment-50 font-bold flex items-center justify-center gap-1.5"
-                >
-                  <FolderOpen className="w-4 h-4" /> Import .chronicle
-                </button>
-              </div>
+              ))}
             </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-ink-700/25">
+            <button
+              type="button"
+              onClick={() => setModal({ campaignsOpen: false, setupOpen: true })}
+              className="brass-btn py-2 rounded-[2px] font-bold flex items-center justify-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" /> New Chronicle
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const picked = await getActivePlatformAdapter().pickChronicleFile();
+                if (picked) {
+                  setModal({ campaignsOpen: false });
+                  await inspectChronicleFile(picked.bytes);
+                }
+              }}
+              className="folio-ribbon-btn py-2 rounded-[2px] font-bold flex items-center justify-center gap-1.5"
+            >
+              <FolderOpen className="w-4 h-4" /> Import .chronicle
+            </button>
           </div>
-        </div>
+        </FolioModalShell>
       )}
 
       {modals.profileOpen && chronicle && (
@@ -188,7 +186,9 @@ const SetupWizard: React.FC<{
     const needsPin = isReservedDarkGreen(playerColor) && !daisyUnlocked;
     if (needsPin) {
       if (!verifyDaisyPin(pinInput)) {
-        window.alert('Dark Green is reserved for Daisy! Enter PIN 6969 to unlock it, or choose another color.');
+        window.alert(
+          'Dark Green is reserved for Daisy! Enter PIN 6969 to unlock it, or choose another pigment.',
+        );
         return;
       }
       setDaisyUnlocked(true);
@@ -207,144 +207,130 @@ const SetupWizard: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-walnut-900/90 flex items-center justify-center p-3">
-      <form
-        onSubmit={handleSubmit}
-        className="parchment-surface border-2 border-brass-500 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden"
-      >
-        <div className="walnut-bar px-4 py-3 flex items-center justify-between text-parchment-100">
-          <div>
-            <h2 className="font-bold text-sm tracking-wide">
-              Unhinged Realm Architect For Autistic Girlies
-            </h2>
-            <p className="text-[10px] text-brass-300">
-              100% Offline Worldbuilding &amp; Tolkien Cartography
-            </p>
+    <FolioModalShell
+      title="Unhinged Realm Architect For Autistic Girlies"
+      subtitle="100% Offline Tolkien Cartography & Collaborative Worldbuilding Folio"
+      onClose={hasExisting ? onClose : undefined}
+      maxWidthClass="max-w-lg"
+    >
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label className="space-y-0.5">
+            <span className="font-bold">Chronicle Title</span>
+            <input
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="folio-input w-full px-2.5 py-1.5 rounded-[2px]"
+            />
+          </label>
+          <label className="space-y-0.5">
+            <span className="font-bold">First World Name</span>
+            <input
+              value={worldName}
+              onChange={(e) => setWorldName(e.target.value)}
+              placeholder="Unknown"
+              className="folio-input w-full px-2.5 py-1.5 rounded-[2px]"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="folio-ribbon-btn p-2.5 rounded-[2px] flex items-center justify-center gap-2 font-semibold"
+          >
+            <ImagePlus className="w-4 h-4 text-ink-700" />
+            <span className="truncate">
+              {baseMapFile ? baseMapFile.name : 'Import Base Map'}
+            </span>
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => setBaseMapFile(e.target.files?.[0] ?? null)}
+          />
+          <button
+            type="button"
+            onClick={() => void onImportFile()}
+            className="folio-ribbon-btn p-2.5 rounded-[2px] flex items-center justify-center gap-2 font-bold text-daisy-green"
+          >
+            <FolderOpen className="w-4 h-4" /> Open .chronicle File
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <label className="space-y-0.5">
+            <span className="font-bold">Play Mode</span>
+            <FolioSelect
+              value={playMode}
+              options={[
+                { value: 'cadenas', label: 'Offline Cadenas' },
+                { value: 'hot_seat', label: 'Hot-Seat / Co-op' },
+              ]}
+              onChange={(val) => setPlayMode(val as PlayMode)}
+            />
+          </label>
+          <label className="space-y-0.5">
+            <span className="font-bold">Turn Rules</span>
+            <FolioSelect
+              value={ruleMode}
+              options={[
+                { value: 'advisory', label: 'Advisory Pips (0/1)' },
+                { value: 'hard_block', label: 'Hard Block (1/cat)' },
+                { value: 'influence_points', label: 'Influence (10 IP)' },
+              ]}
+              onChange={(val) => setRuleMode(val as TurnRuleMode)}
+            />
+          </label>
+        </div>
+
+        <div className="folio-card p-3 rounded-[2px] space-y-2.5">
+          <div className="flex items-center gap-2">
+            <label className="flex-1 space-y-0.5">
+              <span className="font-bold">Your Player Name</span>
+              <input
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                className="folio-input w-full px-2 py-1 rounded-[2px]"
+              />
+            </label>
+            <label className="space-y-0.5">
+              <span className="font-bold">Ink Pigment</span>
+              <input
+                type="color"
+                value={playerColor}
+                onChange={(e) => setPlayerColor(e.target.value)}
+                className="block h-7 w-12 rounded-[2px] border border-ink-700/50 bg-parchment-50 cursor-pointer"
+              />
+            </label>
           </div>
-          {hasExisting && (
-            <button type="button" onClick={onClose}>
-              <X className="w-4 h-4" />
-            </button>
+          {isReservedDarkGreen(playerColor) && !daisyUnlocked && (
+            <div className="flex items-center gap-2 bg-[#E6ECE1] border border-daisy-green/60 rounded-[2px] p-2">
+              <KeyRound className="w-4 h-4 text-daisy-green shrink-0" />
+              <span className="text-[11px] text-daisy-green font-semibold flex-1">
+                Dark Green is reserved for Daisy. Enter PIN:
+              </span>
+              <input
+                type="password"
+                maxLength={6}
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                placeholder="PIN"
+                className="w-20 px-2 py-1 rounded-[2px] border border-daisy-green bg-parchment-50 text-center font-mono"
+              />
+            </div>
           )}
         </div>
 
-        <div className="p-4 space-y-3 text-xs max-h-[80vh] overflow-y-auto parchment-scroll">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label className="space-y-0.5">
-              <span className="font-bold">Chronicle Title</span>
-              <input
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-walnut-600/50 bg-parchment-50"
-              />
-            </label>
-            <label className="space-y-0.5">
-              <span className="font-bold">First World Name</span>
-              <input
-                value={worldName}
-                onChange={(e) => setWorldName(e.target.value)}
-                placeholder="Unknown"
-                className="w-full px-2.5 py-1.5 rounded border border-walnut-600/50 bg-parchment-50"
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="p-2.5 rounded border border-walnut-700/60 bg-parchment-50 hover:bg-parchment-200 flex items-center justify-center gap-2 font-semibold"
-            >
-              <ImagePlus className="w-4 h-4 text-walnut-700" />
-              {baseMapFile ? baseMapFile.name.slice(0, 18) : 'Import Base Map (Optional)'}
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => setBaseMapFile(e.target.files?.[0] ?? null)}
-            />
-            <button
-              type="button"
-              onClick={() => void onImportFile()}
-              className="p-2.5 rounded border border-daisy-green bg-parchment-50 hover:bg-parchment-200 flex items-center justify-center gap-2 font-bold text-daisy-green"
-            >
-              <FolderOpen className="w-4 h-4" /> Open .chronicle File
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="space-y-0.5">
-              <span className="font-bold">Play Mode</span>
-              <select
-                value={playMode}
-                onChange={(e) => setPlayMode(e.target.value as PlayMode)}
-                className="w-full px-2 py-1.5 rounded border border-walnut-600/50 bg-parchment-50"
-              >
-                <option value="cadenas">Offline Cadenas (File Handoff)</option>
-                <option value="hot_seat">Hot-Seat / Couch Co-op</option>
-              </select>
-            </label>
-            <label className="space-y-0.5">
-              <span className="font-bold">Turn Rules</span>
-              <select
-                value={ruleMode}
-                onChange={(e) => setRuleMode(e.target.value as TurnRuleMode)}
-                className="w-full px-2 py-1.5 rounded border border-walnut-600/50 bg-parchment-50"
-              >
-                <option value="advisory">Advisory Pips (0/1)</option>
-                <option value="hard_block">Hard Block (1 per category)</option>
-                <option value="influence_points">Influence Points (10 IP/turn)</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="p-2.5 rounded border border-walnut-600/35 bg-parchment-200/50 space-y-2">
-            <div className="flex items-center gap-2">
-              <label className="flex-1 space-y-0.5">
-                <span className="font-bold">Your Player Name</span>
-                <input
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  className="w-full px-2 py-1 rounded border border-walnut-600/50 bg-parchment-50"
-                />
-              </label>
-              <label className="space-y-0.5">
-                <span className="font-bold">Ink Color</span>
-                <input
-                  type="color"
-                  value={playerColor}
-                  onChange={(e) => setPlayerColor(e.target.value)}
-                  className="block h-7 w-12 rounded border border-walnut-600/50"
-                />
-              </label>
-            </div>
-            {isReservedDarkGreen(playerColor) && !daisyUnlocked && (
-              <div className="flex items-center gap-2 bg-parchment-50 border border-daisy-green/50 rounded p-2">
-                <KeyRound className="w-4 h-4 text-daisy-green shrink-0" />
-                <span className="text-[11px] text-daisy-green font-semibold flex-1">
-                  Dark Green is reserved for Daisy. Enter PIN:
-                </span>
-                <input
-                  type="password"
-                  maxLength={6}
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="PIN"
-                  className="w-20 px-2 py-1 rounded border border-daisy-green bg-white text-center font-mono"
-                />
-              </div>
-            )}
-          </div>
-
-          <button type="submit" className="brass-btn w-full py-2.5 rounded-lg font-bold text-sm">
-            Begin Chronicle (Turn 1 · Year 0)
-          </button>
-        </div>
+        <button type="submit" className="brass-btn w-full py-2.5 rounded-[2px] font-bold text-sm">
+          Begin Chronicle (Turn 1 · Year 0)
+        </button>
       </form>
-    </div>
+    </FolioModalShell>
   );
 };
 
@@ -354,10 +340,11 @@ const ProfileModal: React.FC<{
   onNotify: (msg: string, tone: 'info' | 'warning' | 'success' | 'error') => void;
 }> = ({ onClose, onApply, onNotify }) => {
   const chronicle = useAtlasStore((s) => s.chronicle)!;
-  const active = chronicle.players.find((p) => p.id === chronicle.activePlayerId) ?? chronicle.players[0];
+  const active =
+    chronicle.players.find((p) => p.id === chronicle.activePlayerId) ?? chronicle.players[0];
 
   const [name, setName] = useState(active?.name ?? '');
-  const [color, setColor] = useState(active?.color ?? '#5A3278');
+  const [color, setColor] = useState(active?.color ?? '#592B47');
   const [daisyUnlocked, setDaisyUnlocked] = useState(active?.daisyUnlocked ?? false);
   const [pin, setPin] = useState('');
 
@@ -365,126 +352,124 @@ const ProfileModal: React.FC<{
   const needsPin = !canPlayerUseColor(color, daisyUnlocked);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
-      <div className="parchment-surface border-2 border-walnut-800 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-        <div className="walnut-bar px-4 py-3 flex items-center justify-between text-parchment-100">
-          <span className="font-bold flex items-center gap-2">
-            <User className="w-4 h-4 text-brass-300" />
-            Player Profile &amp; Ink Color
-          </span>
-          <button type="button" onClick={onClose}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="p-4 space-y-3 text-xs">
-          <label className="block space-y-0.5">
-            <span className="font-bold">Player Name</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded border border-walnut-600/50 bg-parchment-50"
+    <FolioModalShell
+      title={
+        <>
+          <User className="w-4 h-4 text-brass-600" />
+          <span>Player Profile &amp; Watercolor Pigment</span>
+        </>
+      }
+      onClose={onClose}
+      maxWidthClass="max-w-md"
+    >
+      <label className="block space-y-0.5">
+        <span className="font-bold">Player Name</span>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="folio-input w-full px-2.5 py-1.5 rounded-[2px]"
+        />
+      </label>
+
+      <div className="space-y-2">
+        <span className="font-bold block">Historical Ink Pigment Swatches</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {PRESET_PLAYER_COLORS.map((c) => (
+            <button
+              key={c.hex}
+              type="button"
+              onClick={() => setColor(c.hex)}
+              title={`${c.label} (${c.hex})`}
+              className={`w-7 h-7 rounded-full border-2 shadow-wax transition ${
+                color.toUpperCase() === c.hex
+                  ? 'border-brass-500 scale-110 ring-1 ring-ink-900'
+                  : 'border-ink-900/50'
+              }`}
+              style={{ backgroundColor: c.hex }}
             />
-          </label>
+          ))}
+          <button
+            type="button"
+            onClick={() => setColor(DAISY_DARK_GREEN)}
+            title="Dark Green — Reserved for Daisy (PIN 6969)"
+            className={`px-2.5 py-1 rounded-full border-2 text-[10px] font-bold text-parchment-50 flex items-center gap-1 shadow-wax ${
+              isReservedDarkGreen(color)
+                ? 'border-brass-400 ring-1 ring-brass-400'
+                : 'border-ink-900/60'
+            }`}
+            style={{ backgroundColor: DAISY_DARK_GREEN }}
+          >
+            <KeyRound className="w-3 h-3" /> Daisy (PIN 6969)
+          </button>
+          <input
+            type="color"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            className="h-7 w-10 rounded-[2px] border border-ink-700/50 cursor-pointer"
+          />
+        </div>
 
-          <div className="space-y-1.5">
-            <span className="font-bold block">Choose Log Color</span>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_PLAYER_COLORS.map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  onClick={() => setColor(c.hex)}
-                  title={c.label}
-                  className={`w-7 h-7 rounded-full border-2 ${
-                    color.toUpperCase() === c.hex ? 'border-brass-500 scale-110' : 'border-walnut-900/40'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-              <button
-                type="button"
-                onClick={() => setColor(DAISY_DARK_GREEN)}
-                title="Dark Green — Reserved for Daisy (PIN 6969)"
-                className={`px-2 py-1 rounded-full border-2 text-[10px] font-bold text-parchment-50 flex items-center gap-1 ${
-                  isReservedDarkGreen(color) ? 'border-brass-400 ring-1 ring-brass-400' : 'border-walnut-900/50'
-                }`}
-                style={{ backgroundColor: DAISY_DARK_GREEN }}
-              >
-                <KeyRound className="w-3 h-3" /> Daisy
-              </button>
-              <input
-                type="color"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                className="h-7 w-10 rounded border border-walnut-600/50"
-              />
-            </div>
-
-            {needsPin && (
-              <div className="p-2.5 rounded bg-parchment-200 border border-daisy-green/60 flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-daisy-green shrink-0" />
-                <span className="text-[11px] flex-1">
-                  Dark Green is reserved for Daisy. Enter PIN to unlock:
-                </span>
-                <input
-                  type="password"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  placeholder="PIN"
-                  className="w-16 px-2 py-1 rounded border border-daisy-green bg-white text-center font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (verifyDaisyPin(pin)) {
-                      setDaisyUnlocked(true);
-                      onNotify("Daisy's Dark Green unlocked!", 'success');
-                    } else {
-                      onNotify('Incorrect PIN — pick another color.', 'error');
-                    }
-                  }}
-                  className="px-2 py-1 rounded bg-daisy-green text-parchment-50 font-bold"
-                >
-                  Unlock
-                </button>
-              </div>
-            )}
-
-            <div className="p-2 rounded border border-walnut-600/30 bg-parchment-100 flex items-center gap-2">
-              <span
-                className="w-4 h-4 rounded-full border border-walnut-900/40 shrink-0"
-                style={{ backgroundColor: contrast.swatchHex }}
-              />
-              <span style={{ color: contrast.inkHex }} className="font-semibold">
-                Preview on parchment ({contrast.contrastRatio}:1 contrast
-                {contrast.wasDarkened ? ', auto-darkened for readability' : ''})
-              </span>
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded border border-walnut-700/50">
-              Cancel
-            </button>
+        {needsPin && (
+          <div className="p-2.5 rounded-[2px] bg-[#E6ECE1] border border-daisy-green/60 flex items-center gap-2">
+            <KeyRound className="w-4 h-4 text-daisy-green shrink-0" />
+            <span className="text-[11px] flex-1">Enter Daisy&rsquo;s PIN to unlock:</span>
+            <input
+              type="password"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              placeholder="PIN"
+              className="w-16 px-2 py-1 rounded-[2px] border border-daisy-green bg-parchment-50 text-center font-mono"
+            />
             <button
               type="button"
-              disabled={needsPin}
-              onClick={() =>
-                onApply({
-                  name: name.trim() || 'Chronicler',
-                  color,
-                  isDaisy: isReservedDarkGreen(color) && daisyUnlocked,
-                  daisyUnlocked,
-                })
-              }
-              className="brass-btn px-4 py-1.5 rounded font-bold disabled:opacity-40"
+              onClick={() => {
+                if (verifyDaisyPin(pin)) {
+                  setDaisyUnlocked(true);
+                  onNotify("Daisy's Dark Green unlocked!", 'success');
+                } else {
+                  onNotify('Incorrect PIN — pick another pigment.', 'error');
+                }
+              }}
+              className="px-2 py-1 rounded-[2px] bg-daisy-green text-parchment-50 font-bold"
             >
-              Save Profile
+              Unlock
             </button>
           </div>
+        )}
+
+        <div className="folio-card p-2 rounded-[2px] flex items-center gap-2">
+          <span
+            className="w-4 h-4 rounded-full border border-ink-900/45 shadow-wax shrink-0"
+            style={{ backgroundColor: contrast.swatchHex }}
+          />
+          <span style={{ color: contrast.inkHex }} className="font-semibold">
+            Preview on parchment ({contrast.contrastRatio}:1 contrast
+            {contrast.wasDarkened ? ', auto-darkened for readability' : ''})
+          </span>
         </div>
       </div>
-    </div>
+
+      <div className="flex justify-end gap-2 pt-2">
+        <button type="button" onClick={onClose} className="folio-ribbon-btn px-3 py-1.5 rounded-[2px]">
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={needsPin}
+          onClick={() =>
+            onApply({
+              name: name.trim() || 'Chronicler',
+              color,
+              isDaisy: isReservedDarkGreen(color) && daisyUnlocked,
+              daisyUnlocked,
+            })
+          }
+          className="brass-btn px-4 py-1.5 rounded-[2px] font-bold disabled:opacity-40"
+        >
+          Save Profile
+        </button>
+      </div>
+    </FolioModalShell>
   );
 };
 
@@ -497,41 +482,36 @@ const SettingsModal: React.FC<{
   const [ip, setIp] = useState(current.influencePerTurn);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
-      <div className="parchment-surface border-2 border-walnut-800 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-        <div className="walnut-bar px-4 py-3 flex items-center justify-between text-parchment-100">
-          <span className="font-bold flex items-center gap-2">
-            <Settings className="w-4 h-4 text-brass-300" />
-            Turn Rules &amp; House Settings
-          </span>
-          <button type="button" onClick={onClose}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="p-4 space-y-3 text-xs">
-          <p className="text-[11px] text-amber-900 bg-amber-100/80 border border-amber-700/30 rounded p-2">
-            Changing these settings automatically warns the next player with a banner on the
-            following turn!
-          </p>
+    <FolioModalShell
+      title={
+        <>
+          <Settings className="w-4 h-4 text-brass-600" />
+          <span>Turn Rules &amp; House Settings</span>
+        </>
+      }
+      onClose={onClose}
+      maxWidthClass="max-w-md"
+    >
+      <p className="text-[11px] italic text-[#6B460B] bg-[#F7ECD0] border border-brass-600/50 rounded-[2px] p-2">
+        Changing these settings automatically warns the next player with a banner on the following
+        turn!
+      </p>
 
-          <div className="space-y-1.5">
-            {(['advisory', 'hard_block', 'influence_points'] as TurnRuleMode[]).map((m) => (
-              <label
-                key={m}
-                className={`p-2.5 rounded border flex items-start gap-2 cursor-pointer ${
-                  mode === m ? 'bg-parchment-50 border-brass-600' : 'border-walnut-600/30'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="ruleMode"
-                  checked={mode === m}
-                  onChange={() => setMode(m)}
-                  className="mt-0.5 accent-walnut-800"
-                />
+      <div className="space-y-2">
+        {(['advisory', 'hard_block', 'influence_points'] as TurnRuleMode[]).map((m) => (
+          <div
+            key={m}
+            className={`folio-card p-2.5 rounded-[2px] ${
+              mode === m ? 'ring-1 ring-pigment-carmine bg-parchment-50/85' : ''
+            }`}
+          >
+            <FolioRadio
+              checked={mode === m}
+              onChange={() => setMode(m)}
+              label={
                 <div>
-                  <div className="font-bold">{formatRuleModeLabel(m)}</div>
-                  <div className="text-[10px] text-walnut-700">
+                  <div className="font-bold text-ink-900">{formatRuleModeLabel(m)}</div>
+                  <div className="text-[10px] text-ink-700">
                     {m === 'advisory'
                       ? 'Shows friendly 0/1 pips per category without blocking extra additions.'
                       : m === 'hard_block'
@@ -539,38 +519,38 @@ const SettingsModal: React.FC<{
                         : 'Gives each player an Influence Point budget per turn to spend by importance.'}
                   </div>
                 </div>
-              </label>
-            ))}
+              }
+            />
           </div>
-
-          {mode === 'influence_points' && (
-            <label className="block space-y-0.5">
-              <span className="font-bold">Influence Points Per Turn</span>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={ip}
-                onChange={(e) => setIp(Math.max(1, Number(e.target.value) || 10))}
-                className="w-28 px-2 py-1 rounded border border-walnut-600/50 bg-parchment-50"
-              />
-            </label>
-          )}
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded border border-walnut-700/50">
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => onSave({ ...current, mode, influencePerTurn: ip })}
-              className="brass-btn px-4 py-1.5 rounded font-bold"
-            >
-              Save Rules
-            </button>
-          </div>
-        </div>
+        ))}
       </div>
-    </div>
+
+      {mode === 'influence_points' && (
+        <label className="block space-y-0.5">
+          <span className="font-bold">Influence Points Per Turn</span>
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={ip}
+            onChange={(e) => setIp(Math.max(1, Number(e.target.value) || 10))}
+            className="folio-input w-28 px-2 py-1 rounded-[2px]"
+          />
+        </label>
+      )}
+
+      <div className="flex justify-end gap-2 pt-2">
+        <button type="button" onClick={onClose} className="folio-ribbon-btn px-3 py-1.5 rounded-[2px]">
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={() => onSave({ ...current, mode, influencePerTurn: ip })}
+          className="brass-btn px-4 py-1.5 rounded-[2px] font-bold"
+        >
+          Save Rules
+        </button>
+      </div>
+    </FolioModalShell>
   );
 };

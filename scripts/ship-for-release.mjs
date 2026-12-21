@@ -6,7 +6,7 @@ import { zipSync } from 'fflate';
 const args = process.argv.slice(2);
 const targetArg = args.find((a) => a.startsWith('--target='))?.split('=')[1] || 'web';
 const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
-const RELEASE_TAG = 'ALPHA.0.1.0';
+const RELEASE_TAG = 'ALPHA.0.2.0';
 const PUBLIC_ASSET_NAME = 'unhinged_realm_architect_for_autistic_girlies_by_Daisy';
 
 const EXPORT_ROOT = path.resolve(

@@ -44,10 +44,10 @@ export default function App() {
 
   if (!hydrated) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center parchment-surface text-walnut-900">
+      <div className="h-screen w-screen flex items-center justify-center parchment-surface text-ink-900">
         <div className="text-center space-y-2">
-          <img src="./icon.svg" alt="" className="w-14 h-14 mx-auto" />
-          <div className="text-lg font-bold">Opening the Atlas...</div>
+          <img src="./icon.svg" alt="" className="w-14 h-14 mx-auto mix-blend-multiply" />
+          <div className="text-lg font-bold tracking-wide">Unrolling the Folio...</div>
         </div>
       </div>
     );
@@ -55,7 +55,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen w-screen flex flex-col overflow-hidden bg-walnut-900"
+      className="relative h-screen w-screen flex flex-col overflow-hidden parchment-surface text-ink-900"
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
     >
@@ -71,7 +71,7 @@ export default function App() {
               <MapCanvas />
             )
           ) : (
-            <div className="w-full h-full parchment-surface flex items-center justify-center text-walnut-700 text-sm">
+            <div className="w-full h-full parchment-surface flex items-center justify-center text-ink-700 text-sm italic">
               Prepare your parchment...
             </div>
           )}
@@ -84,21 +84,24 @@ export default function App() {
       <CadenasModals />
       <SetupAndProfileModal />
 
-      {/* Toast Notice */}
+      {/* Seamless Global Paper Grain & Warm Vignette Overlay (zero pointer blocking) */}
+      <div className="folio-global-patina" aria-hidden="true" />
+
+      {/* Folded Parchment Ribbon Toast */}
       {toast && (
         <div
-          className={`fixed top-14 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full shadow-xl border text-xs font-semibold flex items-center gap-2 ${
+          className={`fixed top-14 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-[2px] shadow-decree border text-xs font-semibold flex items-center gap-2 ${
             toast.tone === 'error'
-              ? 'bg-[#8F2424] text-parchment-50 border-red-950'
+              ? 'bg-[#F5E0DC] text-pigment-carmine border-pigment-carmine'
               : toast.tone === 'warning'
-                ? 'bg-amber-100 text-amber-950 border-amber-700'
+                ? 'bg-[#F7ECD0] text-[#6B460B] border-brass-600'
                 : toast.tone === 'success'
-                  ? 'bg-daisy-green text-parchment-50 border-walnut-900'
-                  : 'bg-walnut-800 text-parchment-100 border-brass-500'
+                  ? 'bg-[#E2ECDF] text-daisy-green border-daisy-green'
+                  : 'parchment-surface text-ink-900 border-ink-800'
           }`}
         >
           <span>{toast.message}</span>
-          <button type="button" onClick={clearToast} className="opacity-80 hover:opacity-100">
+          <button type="button" onClick={clearToast} className="opacity-75 hover:opacity-100 font-bold">
             ×
           </button>
         </div>

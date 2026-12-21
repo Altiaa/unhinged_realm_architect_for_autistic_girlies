@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { Globe, Plus, Compass, Edit3, Check } from 'lucide-react';
+import { Check, Compass, Edit3, Plus } from 'lucide-react';
 import { getChildMaps, getWorldMaps } from '../core/atlasHierarchy';
 import { resolveWorldAtTurn } from '../core/turnEngine';
 import { useAtlasStore } from '../store/useAtlasStore';
+import { FolioCornerFlourishes, FolioFleuronDivider } from './FolioPrimitives';
+
+const GLOBE_TINTS = ['#CBB384', '#A6B7B5', '#B9A5B2', '#B7B892', '#C9A882', '#9DB0BF'];
 
 export const CosmosView: React.FC = () => {
   const chronicle = useAtlasStore((s) => s.chronicle);
@@ -22,57 +25,65 @@ export const CosmosView: React.FC = () => {
   const handleCreateWorld = (e: React.FormEvent) => {
     e.preventDefault();
     const w = createNewWorld(newName.trim() || 'Unknown');
-    if (w) {
-      setNewName('');
-    }
+    if (w) setNewName('');
   };
 
   return (
-    <div className="relative w-full h-full overflow-hidden flex flex-col items-center justify-center p-6 bg-[#1C1A24]">
-      {/* Subtle celestial starfield SVG */}
+    <div className="relative w-full h-full overflow-y-auto parchment-scroll flex flex-col items-center justify-center p-6 parchment-surface">
+      {/* 16th-Century Engraved Celestial Parchment Astrolabe */}
       <svg
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-60"
-        viewBox="0 0 1200 700"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        viewBox="0 0 1200 720"
         preserveAspectRatio="xMidYMid slice"
       >
         <defs>
-          <radialGradient id="cosmosGlow" cx="50%" cy="50%" r="60%">
-            <stop offset="0%" stopColor="#3B314C" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#14131B" stopOpacity="0.95" />
+          <radialGradient id="indigoWash" cx="50%" cy="50%" r="48%">
+            <stop offset="0%" stopColor="#264059" stopOpacity="0.14" />
+            <stop offset="55%" stopColor="#264059" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#264059" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <rect width="1200" height="700" fill="url(#cosmosGlow)" />
-        <circle cx="600" cy="350" r="240" fill="none" stroke="#D4A838" strokeOpacity="0.18" strokeDasharray="4 6" />
-        <circle cx="600" cy="350" r="360" fill="none" stroke="#D4A838" strokeOpacity="0.1" />
-        <line x1="120" y1="350" x2="1080" y2="350" stroke="#D4A838" strokeOpacity="0.1" />
-        <line x1="600" y1="60" x2="600" y2="640" stroke="#D4A838" strokeOpacity="0.1" />
-        {Array.from({ length: 48 }).map((_, i) => {
-          const sx = ((i * 197) % 1180) + 10;
-          const sy = ((i * 313) % 680) + 10;
+        {/* Pale Prussian-indigo watercolor sky wash */}
+        <circle cx="600" cy="360" r="360" fill="url(#indigoWash)" />
+        {/* Concentric engraved astrolabe rings */}
+        <circle cx="600" cy="360" r="300" fill="none" stroke="#5A4330" strokeOpacity="0.32" strokeWidth="1.2" />
+        <circle cx="600" cy="360" r="286" fill="none" stroke="#A67C1E" strokeOpacity="0.28" strokeWidth="0.9" strokeDasharray="3 5" />
+        <circle cx="600" cy="360" r="220" fill="none" stroke="#5A4330" strokeOpacity="0.28" strokeWidth="1" />
+        <circle cx="600" cy="360" r="145" fill="none" stroke="#5A4330" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="6 4" />
+        {/* Meridian crosshairs & rhumb lines */}
+        <line x1="180" y1="360" x2="1020" y2="360" stroke="#5A4330" strokeOpacity="0.22" strokeWidth="0.9" />
+        <line x1="600" y1="40" x2="600" y2="680" stroke="#5A4330" strokeOpacity="0.22" strokeWidth="0.9" />
+        <line x1="360" y1="120" x2="840" y2="600" stroke="#5A4330" strokeOpacity="0.1" strokeWidth="0.8" />
+        <line x1="840" y1="120" x2="360" y2="600" stroke="#5A4330" strokeOpacity="0.1" strokeWidth="0.8" />
+        {/* Tiny hand-inked constellation dots */}
+        {Array.from({ length: 34 }).map((_, i) => {
+          const sx = ((i * 211) % 1080) + 60;
+          const sy = ((i * 157) % 620) + 50;
           return (
             <circle
               key={i}
               cx={sx}
               cy={sy}
-              r={i % 5 === 0 ? 2 : 1}
-              fill="#F3E7CC"
-              fillOpacity={0.25 + ((i * 17) % 60) / 100}
+              r={i % 6 === 0 ? 2.2 : 1.1}
+              fill="#5A4330"
+              fillOpacity={0.22 + ((i * 13) % 25) / 100}
             />
           );
         })}
       </svg>
 
       <div className="relative z-10 w-full max-w-4xl flex flex-col items-center gap-6">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 text-brass-300 text-xs uppercase tracking-[0.25em] mb-1">
-            <Compass className="w-4 h-4" />
-            <span>Celestial Atlas Overview</span>
+        <div className="text-center space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-ink-700 text-[11px] uppercase tracking-[0.26em]">
+            <Compass className="w-4 h-4 text-brass-600" />
+            <span>Celestial Astrolabe</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-parchment-100 tracking-wide">
+          <h2 className="text-2xl sm:text-3xl font-bold text-ink-900 tracking-wide">
             Cosmos of {chronicle.title}
           </h2>
-          <p className="text-sm text-parchment-300/80 mt-1">
-            Select a world medallion to descend into its maps, or chart a new world (defaults to “Unknown”).
+          <FolioFleuronDivider className="max-w-sm mx-auto" />
+          <p className="text-xs sm:text-sm italic text-ink-700">
+            Select an inked world globe to descend into its maps, or chart a new world (blank defaults to &ldquo;Unknown&rdquo;).
           </p>
         </div>
 
@@ -80,18 +91,27 @@ export const CosmosView: React.FC = () => {
           {worlds.map((world, idx) => {
             const children = getChildMaps(resolved.state.atlas, world.id);
             const isEditing = editingId === world.id;
+            const tint = GLOBE_TINTS[idx % GLOBE_TINTS.length];
             return (
               <div
                 key={world.id}
-                className="group relative parchment-surface border-2 border-brass-500/80 rounded-xl p-4 shadow-parchment flex flex-col items-center gap-3 hover:border-brass-300 transition"
+                className="relative parchment-surface folio-frame rounded-[3px] p-4 shadow-parchment flex flex-col items-center gap-3 hover:shadow-decree transition"
               >
+                <FolioCornerFlourishes />
                 <button
                   type="button"
                   onClick={() => setActiveMapId(world.id)}
-                  className="w-24 h-24 rounded-full border-2 border-walnut-700 bg-gradient-to-br from-[#D9C79B] via-[#C1A875] to-[#7D8C78] shadow-inner flex items-center justify-center hover:scale-105 transition"
                   title={`Open ${world.name}`}
+                  className="hover:scale-105 transition"
                 >
-                  <Globe className="w-11 h-11 text-walnut-900 opacity-85" />
+                  <svg viewBox="0 0 100 100" className="w-24 h-24">
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="#A67C1E" strokeWidth="1" strokeDasharray="3 3" />
+                    <circle cx="50" cy="50" r="40" fill={tint} stroke="#3D2C1E" strokeWidth="2" />
+                    <ellipse cx="50" cy="50" rx="20" ry="40" fill="none" stroke="#5A4330" strokeWidth="0.9" strokeOpacity="0.65" />
+                    <path d="M10 50 H90 M15 34 H85 M15 66 H85" stroke="#5A4330" strokeWidth="0.9" strokeOpacity="0.6" />
+                    <path d="M26 38 Q40 28 50 40 T66 56 Q52 68 38 60 Z" fill="#6B7A57" fillOpacity="0.45" stroke="#3D2C1E" strokeWidth="1" />
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#FAF3E3" strokeWidth="1" strokeOpacity="0.6" />
+                  </svg>
                 </button>
 
                 <div className="w-full text-center">
@@ -107,7 +127,7 @@ export const CosmosView: React.FC = () => {
                             setEditingId(null);
                           }
                         }}
-                        className="px-2 py-1 text-sm border border-walnut-600 rounded bg-parchment-50 text-walnut-900 w-36"
+                        className="folio-input px-2 py-1 text-sm rounded-[2px] w-36"
                       />
                       <button
                         type="button"
@@ -115,7 +135,7 @@ export const CosmosView: React.FC = () => {
                           renameMap(world.id, editValue);
                           setEditingId(null);
                         }}
-                        className="p-1 rounded bg-daisy-green text-parchment-50"
+                        className="p-1 rounded-[2px] bg-daisy-green text-parchment-50"
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -125,7 +145,7 @@ export const CosmosView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveMapId(world.id)}
-                        className="text-lg font-bold text-walnut-900 hover:underline"
+                        className="text-lg font-bold text-ink-900 hover:underline"
                       >
                         {world.name}
                       </button>
@@ -136,7 +156,7 @@ export const CosmosView: React.FC = () => {
                             setEditingId(world.id);
                             setEditValue(world.name);
                           }}
-                          className="p-1 text-walnut-600 hover:text-walnut-900"
+                          className="p-1 text-ink-600 hover:text-ink-900"
                           title="Rename world"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -144,7 +164,7 @@ export const CosmosView: React.FC = () => {
                       )}
                     </div>
                   )}
-                  <div className="text-xs text-walnut-600 mt-0.5">
+                  <div className="text-[11px] italic text-ink-700 mt-0.5">
                     World {idx + 1} • {children.length} linked {children.length === 1 ? 'region' : 'regions'} • {world.stamps.length} stamps
                   </div>
                 </div>
@@ -152,7 +172,7 @@ export const CosmosView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveMapId(world.id)}
-                  className="brass-btn w-full py-1.5 rounded-md text-sm font-semibold"
+                  className="folio-ribbon-btn w-full py-1.5 rounded-[2px] text-xs font-bold tracking-wide"
                 >
                   Enter World
                 </button>
@@ -164,21 +184,21 @@ export const CosmosView: React.FC = () => {
         {!resolved.isHistorical && chronicle.lockState === 'unlocked' && (
           <form
             onSubmit={handleCreateWorld}
-            className="flex flex-wrap items-center justify-center gap-2 bg-walnut-800/90 border border-brass-500/60 rounded-lg p-3"
+            className="flex flex-wrap items-center justify-center gap-2.5 parchment-surface folio-card rounded-[3px] px-4 py-3 shadow-parchment"
           >
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder='New world name (blank = "Unknown")'
-              className="px-3 py-1.5 rounded border border-walnut-600 bg-parchment-50 text-sm text-walnut-900 w-64"
+              className="folio-input px-3 py-1.5 rounded-[2px] text-xs w-72 sm:w-80"
             />
             <button
               type="submit"
-              className="brass-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded text-sm font-semibold"
+              className="brass-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[2px] text-xs font-bold"
             >
               <Plus className="w-4 h-4" />
-              Create World
+              Chart New World
             </button>
           </form>
         )}

@@ -6,6 +6,11 @@ import {
   makeId,
 } from '../core/atlasHierarchy';
 import {
+  DESK_TILT_DEG,
+  clampTiltDeg,
+  normalizeRotationDeg,
+} from '../core/cameraTransform';
+import {
   exportChronicleBundle,
   inspectAndImportChronicle,
   type ImportInspectionResult,
@@ -78,6 +83,8 @@ export interface CameraState {
   x: number;
   y: number;
   zoom: number;
+  rotationDeg: number;
+  tiltDeg: number;
 }
 
 export interface ToolOptions {
@@ -156,6 +163,9 @@ export interface AtlasStoreState {
   setActiveMapId: (mapId: string) => void;
   ascendMapLevel: () => void;
   setCamera: (next: Partial<CameraState>) => void;
+  setViewAngle: (next: { rotationDeg?: number; tiltDeg?: number }) => void;
+  snapViewFlat: () => void;
+  setDeskAnglePreset: () => void;
   panToWorldPoint: (mapId: string, x: number, y: number, zoom?: number) => void;
   setActiveTool: (tool: ActiveTool) => void;
   updateToolOptions: (partial: Partial<ToolOptions>) => void;
@@ -303,7 +313,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
   assetUrls: {},
   activeMapId: null,
   viewMode: 'map',
-  camera: { x: 0, y: 0, zoom: 1 },
+  camera: { x: 0, y: 0, zoom: 1, rotationDeg: 0, tiltDeg: 0 },
   activeTool: 'select',
   toolOptions: { ...DEFAULT_TOOL_OPTIONS },
   layerVisibility: { ...DEFAULT_LAYER_VISIBILITY },
@@ -396,7 +406,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
       assetUrls: { ...get().assetUrls, ...assetUrls },
       activeMapId: worldId,
       viewMode: 'map',
-      camera: { x: 0, y: 0, zoom: 1 },
+      camera: { x: 0, y: 0, zoom: 1, rotationDeg: 0, tiltDeg: 0 },
       viewingTurnNumber: null,
       undoStack: [],
       redoStack: [],
@@ -414,7 +424,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
       assetUrls,
       activeMapId: loaded.atlas.activeDefaultMapId || loaded.atlas.rootWorldIds[0] || null,
       viewMode: 'map',
-      camera: { x: 0, y: 0, zoom: 1 },
+      camera: { x: 0, y: 0, zoom: 1, rotationDeg: 0, tiltDeg: 0 },
       viewingTurnNumber: null,
       undoStack: [],
       redoStack: [],
@@ -451,7 +461,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
     if (!c) return;
     const state = resolveWorldAtTurn(c, get().viewingTurnNumber).state;
     if (!state.atlas.maps[mapId]) return;
-    set({ activeMapId: mapId, viewMode: 'map', camera: { x: 0, y: 0, zoom: 1 }, rulerPoints: [] });
+    set({ activeMapId: mapId, viewMode: 'map', camera: { x: 0, y: 0, zoom: 1, rotationDeg: 0, tiltDeg: 0 }, rulerPoints: [] });
   },
 
   ascendMapLevel: () => {
@@ -461,7 +471,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
     const map = state.atlas.maps[activeMapId];
     if (!map) return;
     if (map.parentMapId && state.atlas.maps[map.parentMapId]) {
-      set({ activeMapId: map.parentMapId, viewMode: 'map', camera: { x: 0, y: 0, zoom: 1 }, rulerPoints: [] });
+      set({ activeMapId: map.parentMapId, viewMode: 'map', camera: { x: 0, y: 0, zoom: 1, rotationDeg: 0, tiltDeg: 0 }, rulerPoints: [] });
     } else {
       set({ viewMode: 'cosmos' });
     }
@@ -469,11 +479,35 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
 
   setCamera: (partial) => set((s) => ({ camera: { ...s.camera, ...partial } })),
 
+  setViewAngle: ({ rotationDeg, tiltDeg }) =>
+    set((s) => ({
+      camera: {
+        ...s.camera,
+        rotationDeg:
+          rotationDeg !== undefined ? normalizeRotationDeg(rotationDeg) : s.camera.rotationDeg,
+        tiltDeg: tiltDeg !== undefined ? clampTiltDeg(tiltDeg) : s.camera.tiltDeg,
+      },
+    })),
+
+  snapViewFlat: () =>
+    set((s) => ({
+      camera: { ...s.camera, rotationDeg: 0, tiltDeg: 0 },
+    })),
+
+  setDeskAnglePreset: () =>
+    set((s) => ({
+      camera: {
+        ...s.camera,
+        tiltDeg: s.camera.tiltDeg > 0 ? 0 : DESK_TILT_DEG,
+      },
+    })),
+
   panToWorldPoint: (mapId, x, y, zoom) => {
     set((s) => ({
       activeMapId: mapId,
       viewMode: 'map',
       camera: {
+        ...s.camera,
         x,
         y,
         zoom: zoom ?? Math.max(1.2, s.camera.zoom),
@@ -636,7 +670,7 @@ export const useAtlasStore = create<AtlasStoreState>((set, get) => ({
     set((s) => ({
       chronicle: next,
       assetUrls: { ...s.assetUrls, [record.hash]: objectUrl },
-      camera: { x: 0, y: 0, zoom: Math.min(1, Math.max(0.35, 900 / Math.max(w, h))) },
+      camera: { ...get().camera, x: 0, y: 0, zoom: Math.min(1, Math.max(0.35, 900 / Math.max(w, h))) },
       toast: { id: makeId('t'), message: `Imported base map "${record.name}"`, tone: 'success' },
     }));
     persist(next);
