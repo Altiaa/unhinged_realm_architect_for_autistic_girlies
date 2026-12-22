@@ -81,8 +81,30 @@ function base64ToUint8(b64: string): Uint8Array {
 
 const activeOnlineAdapter: OnlineReleaseAdapter = {
   async fetchSession() {
-    const res = await fetch('/api/auth/me', { cache: 'no-store', credentials: 'include' });
-    if (!res.ok) {
+    try {
+      const res = await fetch('/api/auth/me', { cache: 'no-store', credentials: 'include' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        return {
+          authenticated: false,
+          user: null,
+          googleConfigured: false,
+          cloudConfigured: false,
+        };
+      }
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        user?: DaisyAccountProfile | null;
+        googleConfigured?: boolean;
+        cloudConfigured?: boolean;
+      };
+      return {
+        authenticated: Boolean(data.authenticated && data.user),
+        user: data.user ?? null,
+        googleConfigured: Boolean(data.googleConfigured),
+        cloudConfigured: Boolean(data.cloudConfigured),
+      };
+    } catch {
       return {
         authenticated: false,
         user: null,
@@ -90,18 +112,6 @@ const activeOnlineAdapter: OnlineReleaseAdapter = {
         cloudConfigured: false,
       };
     }
-    const data = (await res.json()) as {
-      authenticated?: boolean;
-      user?: DaisyAccountProfile | null;
-      googleConfigured?: boolean;
-      cloudConfigured?: boolean;
-    };
-    return {
-      authenticated: Boolean(data.authenticated && data.user),
-      user: data.user ?? null,
-      googleConfigured: Boolean(data.googleConfigured),
-      cloudConfigured: Boolean(data.cloudConfigured),
-    };
   },
 
   beginGoogleSignIn(returnTo?: string) {

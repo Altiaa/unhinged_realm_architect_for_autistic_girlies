@@ -132,9 +132,16 @@ export default function App() {
       <CadenasModals onlineSession={onlineSession} friends={friends} />
       <SetupAndProfileModal />
 
-      {onlineModalOpen && onlineSession && getOnlineReleaseAdapter() && (
+      {onlineModalOpen && getOnlineReleaseAdapter() && (
         <OnlineAccountModal
-          session={onlineSession}
+          session={
+            onlineSession ?? {
+              authenticated: false,
+              user: null,
+              googleConfigured: false,
+              cloudConfigured: false,
+            }
+          }
           friends={friends}
           inbox={inbox}
           onRefresh={refreshOnline}
